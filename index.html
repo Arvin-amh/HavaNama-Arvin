@@ -23,6 +23,16 @@
   </header>
 
   <main class="page">
+    <form id="search-form" novalidate role="search" aria-label="جست‌وجوی شهر">
+      <label for="city-input">نام شهر</label>
+      <div class="search-fields">
+        <input id="city-input" name="city" type="text" dir="auto" disabled placeholder="مثلا مادرید یا Madrid" autocomplete="off" spellcheck="false" aria-describedby="search-message" required>
+        <button id="search-button" type="submit" disabled><span class="search-icon" aria-hidden="true"></span>جست‌وجو</button>
+      </div>
+    </form>
+
+    <p id="search-message" class="notice" role="status" aria-live="polite"></p>
+
     <h2 id="empty-heading">هوای کدام شهر؟</h2>
     <p>نام شهر را به فارسی یا انگلیسی بنویسید.</p>
   </main>
