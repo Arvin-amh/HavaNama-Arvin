@@ -360,3 +360,24 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 
 .footer strong { color: var(--ink); }
 .footer a:hover { color: var(--accent); }
+
+/* Weather card on small screens */
+@media (width < 600px) {
+  .page { width: min(100% - 1.5rem, 69rem); }
+  .masthead-inner { min-height: 4.2rem; }
+  .brand { gap: .5rem; }
+  .brand-mark { width: 2.35rem; border-radius: .68rem; }
+  main { padding-block-start: 1.15rem; }
+  .search-fields button { padding-inline: .7rem; }
+  .weather-panel { grid-template-columns: minmax(0, 1fr); }
+
+  .sky-scene {
+    min-height: 10rem;
+    grid-row: 1;
+    border-inline-start: 0;
+    border-block-end: 1px solid var(--card-line);
+  }
+
+  .is-empty .weather-copy { padding-block: 1.8rem; }
+  .weather-copy { padding-block: 1rem; }
+}
