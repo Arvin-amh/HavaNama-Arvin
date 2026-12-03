@@ -202,6 +202,149 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   background: currentColor;
 }
 
+/* Welcome card and sky colors */
+.weather-panel {
+  --card: #23446a;
+  --card-bottom: #162e4f;
+  --card-ink: #f4f9ff;
+  --card-muted: #c9dff5;
+  --card-line: #50729a;
+  --sky: #214875;
+  --sky-light: #558ec1;
+  --sky-line: #badfff;
+  --far-ridge: #2b527f;
+  --near-ridge: #1b385e;
+  --light: #ffd682;
+  --cloud: #f0f8ff;
+  --cloud-bottom: #94baeb;
+  --marks: #8adfff;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr);
+  margin-block-start: 1.4rem;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--card), var(--card-bottom));
+  color: var(--card-ink);
+  border: 1px solid var(--card-line);
+  border-radius: 1.15rem;
+  box-shadow: 0 16px 35px #06112455;
+}
+
+.weather-copy {
+  align-self: center;
+  min-width: 0;
+  padding: 1.55rem clamp(1rem, 4vw, 2.1rem);
+}
+
+.is-empty .weather-copy { padding-block: 3rem; }
+
+#empty-view h2 { font-size: clamp(1.6rem, 5vw, 2.7rem); font-weight: 800; }
+#empty-view p { color: var(--card-muted); margin-block-start: .3rem; }
+
+/* Orbit lines, stars, and hills in the weather card */
+.sky-scene {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  min-height: 17.75rem;
+  border-inline-start: 1px solid var(--card-line);
+  background: radial-gradient(ellipse at 48% 33%, var(--sky-light), var(--sky) 77%);
+}
+
+.sky-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .46;
+  background:
+    radial-gradient(circle at 13% 28%, #d7edff 1px, transparent 2px),
+    radial-gradient(circle at 25% 51%, #c4e3ff 1.25px, transparent 2.25px),
+    radial-gradient(circle at 36% 14%, #e1f3ff 1px, transparent 2px),
+    radial-gradient(circle at 62% 19%, #d7edff 1.5px, transparent 2.5px),
+    radial-gradient(circle at 74% 44%, #c4e3ff 1px, transparent 2px),
+    radial-gradient(circle at 85% 22%, #d7edff 1.5px, transparent 2.5px),
+    radial-gradient(circle at 88% 55%, #c4e3ff 1px, transparent 2px);
+}
+
+.sky-lines {
+  position: absolute;
+  inset: 14% 13% 22%;
+  opacity: .32;
+  transform: rotate(-18deg);
+  border: 1px solid var(--sky-line);
+  border-radius: 50%;
+}
+
+.sky-lines::before, .sky-lines::after {
+  content: "";
+  position: absolute;
+  border: 1px solid var(--sky-line);
+  border-radius: 50%;
+}
+
+.sky-lines::before { inset: -20% -15%; opacity: .65; }
+.sky-lines::after { inset: 14% 12%; opacity: .55; }
+
+.ridge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 30%;
+}
+
+.ridge-back {
+  background: linear-gradient(160deg, var(--far-ridge), var(--near-ridge));
+  clip-path: polygon(0 63%, 13% 47%, 28% 13%, 46% 65%, 61% 45%, 74% 21%, 88% 54%, 100% 40%, 100% 100%, 0 100%);
+}
+
+.ridge-front {
+  height: 23%;
+  background: var(--near-ridge);
+  clip-path: polygon(0 55%, 16% 72%, 38% 36%, 51% 28%, 72% 71%, 84% 47%, 100% 3%, 100% 100%, 0 100%);
+}
+
+/* Shared weather icons at two sizes */
+.weather-icon {
+  --light: #ffd682;
+  --cloud: #e1eeff;
+  --cloud-bottom: #8aaddd;
+  --marks: #7aceff;
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  font-size: 2.65rem;
+  line-height: 1;
+}
+
+.scene-icon {
+  --light: inherit;
+  --cloud: inherit;
+  --cloud-bottom: inherit;
+  --marks: inherit;
+  font-size: clamp(6.6rem, 13vw, 11rem);
+  filter: drop-shadow(0 .055em .065em #0e244968);
+  z-index: 1;
+  margin-block-end: 1rem;
+}
+
+.weather-icon::before,
+.weather-icon::after,
+.weather-icon i {
+  position: absolute;
+}
+
+.is-clear::before {
+  content: "";
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #fffae9, var(--light) 65%);
+  box-shadow: 0 0 0 .06em #fff5d12e, 0 0 .19em #ffe6aa66;
+}
+
 .footer {
   display: flex;
   justify-content: space-between;

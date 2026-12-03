@@ -33,8 +33,23 @@
 
     <p id="search-message" class="notice" role="status" aria-live="polite"></p>
 
-    <h2 id="empty-heading">هوای کدام شهر؟</h2>
-    <p>نام شهر را به فارسی یا انگلیسی بنویسید.</p>
+    <section id="weather-panel" class="weather-panel is-empty" aria-labelledby="empty-heading">
+      <div class="weather-copy">
+        <div id="empty-view">
+          <h2 id="empty-heading">هوای کدام شهر؟</h2>
+          <p>نام شهر را به فارسی یا انگلیسی بنویسید.</p>
+        </div>
+
+      </div>
+
+      <div class="sky-scene" aria-hidden="true">
+        <div class="sky-lines"></div>
+        <span id="current-icon" class="weather-icon scene-icon is-clear"><i></i></span>
+        <div class="ridge ridge-back"></div>
+        <div class="ridge ridge-front"></div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="page footer">
