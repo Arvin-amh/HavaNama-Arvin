@@ -202,6 +202,21 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   background: currentColor;
 }
 
+.notice:not(:empty) {
+  margin-block-start: .75rem;
+  padding: .55rem .75rem;
+  background: var(--surface);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: .28rem;
+  color: var(--ink);
+}
+
+.notice[data-tone="error"]:not(:empty) {
+  color: #ffddd6;
+  background: #392941;
+  border-inline-start-color: #e69b9c;
+}
+
 /* Welcome card and sky colors */
 .weather-panel {
   --card: #23446a;

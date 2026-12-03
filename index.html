@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -26,12 +27,13 @@
     <form id="search-form" novalidate role="search" aria-label="جست‌وجوی شهر">
       <label for="city-input">نام شهر</label>
       <div class="search-fields">
-        <input id="city-input" name="city" type="text" dir="auto" disabled placeholder="مثلا مادرید یا Madrid" autocomplete="off" spellcheck="false" aria-describedby="search-message" required>
-        <button id="search-button" type="submit" disabled><span class="search-icon" aria-hidden="true"></span>جست‌وجو</button>
+        <input id="city-input" name="city" type="text" dir="auto" placeholder="مثلا مادرید یا Madrid" autocomplete="off" spellcheck="false" aria-describedby="search-message" required>
+        <button id="search-button" type="submit"><span class="search-icon" aria-hidden="true"></span>جست‌وجو</button>
       </div>
     </form>
 
     <p id="search-message" class="notice" role="status" aria-live="polite"></p>
+    <noscript><p class="notice">برای جست‌وجوی شهر، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
 
     <section id="weather-panel" class="weather-panel is-empty" aria-labelledby="empty-heading">
       <div class="weather-copy">
