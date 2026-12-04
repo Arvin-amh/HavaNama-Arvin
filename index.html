@@ -47,6 +47,26 @@
           <p>نام شهر را به فارسی یا انگلیسی بنویسید.</p>
         </div>
 
+        <div id="current-view" hidden>
+          <div class="observation">
+            <div class="location">
+              <p class="section-label">هوای فعلی</p>
+              <h2 id="weather-heading" tabindex="-1"><bdi id="city-name"></bdi></h2>
+              <p id="country-name" class="country"></p>
+            </div>
+            <div class="temperature">
+              <bdi id="current-temp" dir="ltr"></bdi>
+              <p id="current-condition"></p>
+            </div>
+          </div>
+
+          <dl class="measurements">
+            <div><dt>دمای احساسی</dt><dd><bdi id="feels-like" dir="ltr"></bdi></dd></div>
+            <div><dt>رطوبت</dt><dd><bdi id="humidity"></bdi></dd></div>
+            <div><dt>سرعت باد</dt><dd><bdi id="wind"></bdi></dd></div>
+          </dl>
+
+        </div>
       </div>
 
       <div class="sky-scene" aria-hidden="true">

@@ -1,7 +1,24 @@
 "use strict";
 
 const searchEndpoint = "https://geocoding-api.open-meteo.com/v1/search";
+const forecastEndpoint = "https://api.open-meteo.com/v1/forecast";
+const currentFields = "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day";
 
+const weatherGroups = [
+  [[0], "صاف", "clear"],
+  [[1, 2], "کمی ابری", "partly"],
+  [[3], "ابری", "cloudy"],
+  [[45, 48], "مه", "fog"],
+  [[51, 53, 55, 56, 57], "نم‌نم باران", "drizzle"],
+  [[61, 63, 65, 66, 67], "باران", "rain"],
+  [[71, 73, 75, 77], "برف", "snow"],
+  [[80, 81, 82], "رگبار باران", "showers"],
+  [[85, 86], "رگبار برف", "snow-showers"],
+  [[95, 96, 99], "رعد و برق", "thunder"],
+];
+
+const number = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1, useGrouping: false });
+const percent = new Intl.NumberFormat("fa-IR", { style: "percent", maximumFractionDigits: 0 });
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("city-input");
 const searchButton = document.getElementById("search-button");
@@ -9,13 +26,24 @@ const message = document.getElementById("search-message");
 const matches = document.getElementById("matches");
 const matchesList = document.getElementById("matches-list");
 const panel = document.getElementById("weather-panel");
+const emptyView = document.getElementById("empty-view");
+const currentView = document.getElementById("current-view");
 
 let busy = false;
+let displayed = null;
 
 // Keep results with a name and usable coordinates.
 function isCity(city) {
   return city && typeof city.name === "string" &&
     Number.isFinite(city.latitude) && Number.isFinite(city.longitude);
+}
+
+// Use the same weather labels and icons in both views.
+function weatherCondition(code) {
+  for (const [codes, label, icon] of weatherGroups) {
+    if (codes.includes(code)) return { label, icon };
+  }
+  return { label: "نامشخص", icon: "unknown" };
 }
 
 // Encode the query parameters and check the HTTP status.
@@ -41,6 +69,18 @@ function setBusy(value) {
   }
 }
 
+// Reset the weather card when starting a new search.
+function clearReport() {
+  displayed = null;
+  panel.hidden = false;
+  panel.classList.remove("is-night");
+  panel.classList.add("is-empty");
+  panel.setAttribute("aria-labelledby", "empty-heading");
+  document.getElementById("current-icon").className = "weather-icon scene-icon is-clear";
+  emptyView.hidden = false;
+  currentView.hidden = true;
+}
+
 // Show the province and country to tell cities with the same name apart.
 function placeDetails(city) {
   return (city.admin1 || "استان نامشخص") + "، " + (city.country || "کشور نامشخص");
@@ -64,11 +104,70 @@ function showMatches(cities) {
     detail.className = "match-detail";
     detail.textContent = placeDetails(city);
 
-    // Each button selects its own city.
+    // Fetch weather using the selected city's coordinates.
     button.addEventListener("click", () => openCity(city));
     button.append(name, detail);
     row.append(button);
     matchesList.append(row);
+  }
+}
+
+// Show Celsius with Persian digits.
+function showTemperature(element, celsius) {
+  element.textContent = "—";
+  if (!Number.isFinite(celsius)) return;
+  const degree = document.createElement("span");
+  degree.className = "degree";
+  degree.textContent = "°C";
+  element.textContent = number.format(celsius);
+  element.append(" ", degree);
+}
+
+// Format humidity and rain chance as Persian percentages.
+function showPercent(value) {
+  return Number.isFinite(value) ? percent.format(value / 100) : "—";
+}
+
+// Fill the current weather card and switch between day and night.
+function showReport() {
+  const { city, data } = displayed;
+  const { current } = data;
+  const condition = weatherCondition(current.weather_code);
+
+  document.getElementById("city-name").textContent = city.name;
+  document.getElementById("country-name").textContent = city.country || "کشور نامشخص";
+  document.getElementById("current-icon").className = "weather-icon scene-icon is-" + condition.icon;
+  document.getElementById("current-condition").textContent = condition.label;
+  showTemperature(document.getElementById("current-temp"), current.temperature_2m);
+  showTemperature(document.getElementById("feels-like"), current.apparent_temperature);
+  document.getElementById("humidity").textContent = showPercent(current.relative_humidity_2m);
+  document.getElementById("wind").textContent = Number.isFinite(current.wind_speed_10m)
+    ? number.format(current.wind_speed_10m) + " کیلومتر بر ساعت"
+    : "—";
+
+  panel.classList.remove("is-empty");
+  panel.classList.toggle("is-night", current.is_day === 0);
+  panel.setAttribute("aria-labelledby", "weather-heading");
+  emptyView.hidden = true;
+  currentView.hidden = false;
+}
+
+// Fetch weather for the city's coordinates.
+async function loadWeather(city) {
+  try {
+    const data = await getJSON(forecastEndpoint, {
+      latitude: city.latitude,
+      longitude: city.longitude,
+      current: currentFields,
+      timezone: "auto",
+    });
+    if (!data || !data.current) throw new Error("Incomplete current weather");
+    displayed = { city, data };
+    setMessage("");
+    showReport();
+    document.getElementById("weather-heading").focus({ preventScroll: true });
+  } catch {
+    setMessage("دریافت وضعیت هوا ممکن نشد. دوباره تلاش کنید.", "error");
   }
 }
 
@@ -85,6 +184,7 @@ async function searchCity(event) {
   }
 
   showMatches([]);
+  clearReport();
   setBusy(true);
   setMessage("در حال جست‌وجوی شهر…");
 
@@ -94,7 +194,8 @@ async function searchCity(event) {
     if (cities.length === 0) {
       setMessage("شهری با این نام پیدا نشد", "error");
     } else if (cities.length === 1) {
-      openCity(cities[0]);
+      setMessage("در حال دریافت وضعیت هوا…");
+      await loadWeather(cities[0]);
     } else {
       setMessage("");
       showMatches(cities);
@@ -107,10 +208,18 @@ async function searchCity(event) {
   }
 }
 
-// Close the list and show which city was selected.
-function openCity(city) {
+// Open a search result directly using its coordinates.
+async function openCity(city) {
+  if (busy) return;
   showMatches([]);
-  setMessage("شهر انتخاب‌شده: " + city.name);
+  clearReport();
+  setBusy(true);
+  setMessage("در حال دریافت وضعیت هوا…");
+  try {
+    await loadWeather(city);
+  } finally {
+    setBusy(false);
+  }
 }
 
 searchForm.addEventListener("submit", searchCity);

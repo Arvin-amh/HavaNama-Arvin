@@ -248,7 +248,7 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 .match-button strong { font-weight: 800; }
 .match-detail { color: var(--muted); font-size: .875rem; }
 
-/* Welcome card and sky colors */
+/* Day and night colors for the weather card */
 .weather-panel {
   --card: #23446a;
   --card-bottom: #162e4f;
@@ -277,6 +277,23 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   box-shadow: 0 16px 35px #06112455;
 }
 
+.weather-panel.is-night {
+  --card: #182b48;
+  --card-bottom: #101f38;
+  --card-ink: #f0f6ff;
+  --card-muted: #b9cde8;
+  --card-line: #3a557c;
+  --sky: #101f3e;
+  --sky-light: #3a628e;
+  --sky-line: #a9c7ff;
+  --far-ridge: #243f63;
+  --near-ridge: #142a47;
+  --light: #e7f0ff;
+  --cloud: #e5f1ff;
+  --cloud-bottom: #779bd1;
+  --marks: #9de3ff;
+}
+
 .weather-copy {
   align-self: center;
   min-width: 0;
@@ -287,6 +304,52 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 
 #empty-view h2 { font-size: clamp(1.6rem, 5vw, 2.7rem); font-weight: 800; }
 #empty-view p { color: var(--card-muted); margin-block-start: .3rem; }
+
+.observation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding-block-end: 1.15rem;
+}
+
+.location { min-width: 0; overflow-wrap: anywhere; }
+.section-label { font-size: .88rem; font-weight: 600; color: var(--card-muted); }
+.location h2 { font-size: clamp(1.85rem, 5vw, 3.4rem); line-height: 1.35; font-weight: 800; }
+.location h2:focus { outline: none; }
+.country { color: var(--card-muted); }
+
+.temperature {
+  flex: 0 0 auto;
+  text-align: center;
+  line-height: 1.15;
+}
+
+#current-temp {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .1em;
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+  font-weight: 800;
+  letter-spacing: -.055em;
+}
+
+.temperature .degree { font-size: .38em; font-weight: 700; letter-spacing: 0; }
+#current-condition { margin-block-start: .5rem; font-weight: 700; }
+
+.measurements {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--card-line);
+  padding-block: .8rem;
+}
+
+.measurements div { padding-inline: .65rem; }
+.measurements div:first-child { padding-inline-start: 0; }
+.measurements div + div { border-inline-start: 1px solid var(--card-line); }
+.measurements dt { color: var(--card-muted); font-size: .88rem; }
+.measurements dd { font-weight: 700; overflow-wrap: anywhere; }
 
 /* Orbit lines, stars, and hills in the weather card */
 .sky-scene {
@@ -313,6 +376,8 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
     radial-gradient(circle at 85% 22%, #d7edff 1.5px, transparent 2.5px),
     radial-gradient(circle at 88% 55%, #c4e3ff 1px, transparent 2px);
 }
+
+.is-night .sky-scene::before { opacity: .88; }
 
 .sky-lines {
   position: absolute;
@@ -383,12 +448,104 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   position: absolute;
 }
 
-.is-clear::before {
+.is-clear::before, .is-partly::before {
   content: "";
   inset: 20%;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 26%, #fffae9, var(--light) 65%);
   box-shadow: 0 0 0 .06em #fff5d12e, 0 0 .19em #ffe6aa66;
+}
+
+.is-partly::before { inset: 12% 10% 47% 49%; }
+
+/* Overlap four shapes to give the cloud a smooth gradient */
+.is-partly i, .is-cloudy i, .is-drizzle i, .is-rain i,
+.is-snow i, .is-showers i, .is-snow-showers i, .is-thunder i {
+  inset: .15em .02em .18em;
+  background: linear-gradient(155deg, #f8fcff 4%, var(--cloud) 38%, var(--cloud-bottom) 82%);
+  mask:
+    radial-gradient(ellipse .234em .216em at .5em .247em, black 98%, transparent),
+    radial-gradient(ellipse .185em .16em at .255em .388em, black 97%, transparent),
+    radial-gradient(ellipse .173em .15em at .72em .398em, black 96%, transparent),
+    linear-gradient(black, black) .25em .37em / .48em .177em no-repeat;
+}
+
+.is-partly i { transform: translate(-.04em, .12em) scale(.8); }
+
+.is-fog i {
+  width: .73em;
+  height: .055em;
+  top: .38em;
+  left: .14em;
+  border-radius: .1em;
+  background: var(--marks);
+  box-shadow: -.055em .16em var(--marks), .055em .32em var(--marks);
+}
+
+/* Use different drop sizes and spacing for each kind of rain */
+.is-drizzle::after, .is-rain::after, .is-showers::after {
+  content: "";
+  top: .76em;
+  left: .44em;
+  width: .076em;
+  height: .155em;
+  border-radius: 68% 12% 65% 58%;
+  transform: skewX(-17deg);
+  background: linear-gradient(#def7ff, var(--marks) 62%);
+  box-shadow: -.17em -.034em 0 -.004em var(--marks), .17em -.034em 0 -.004em var(--marks);
+}
+
+.is-drizzle::after {
+  top: .78em;
+  width: .061em;
+  height: .085em;
+  box-shadow: -.13em .015em var(--marks), .13em .015em var(--marks);
+}
+
+.is-showers::after {
+  top: .77em;
+  height: .185em;
+  box-shadow:
+    -.16em -.04em 0 -.007em var(--marks),
+    .16em -.04em 0 -.007em var(--marks),
+    -.26em .015em 0 -.018em var(--marks),
+    .26em .015em 0 -.018em var(--marks);
+}
+
+.is-snow::after, .is-snow-showers::after {
+  z-index: 1;
+  line-height: 1;
+  color: var(--marks);
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  inset-inline: 0;
+}
+
+.is-snow::after { content: "✦"; top: 70%; font-size: .3em; }
+.is-snow-showers::after { content: "✦ ✦"; top: 73%; font-size: .24em; }
+
+.is-thunder::after {
+  content: "";
+  inset: 62% 39% 4%;
+  background: linear-gradient(#fff4d1, #ffcb71);
+  clip-path: polygon(40% 0, 90% 0, 58% 40%, 100% 40%, 16% 100%, 36% 56%, 0 56%);
+}
+
+.is-night .scene-icon.is-clear::before {
+  background: transparent;
+  box-shadow: -.17em .09em 0 0 var(--light), -.19em .095em .08em #aacaff52;
+  inset: 12% 10% 27% 29%;
+}
+
+.is-unknown::before {
+  content: "؟";
+  inset: 18%;
+  color: var(--marks);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: .52em;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .footer {
