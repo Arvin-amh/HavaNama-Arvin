@@ -640,6 +640,39 @@ body[data-weather="thunder"] .sky-effects::after {
   81% { opacity: .69; }
 }
 
+/* Two layers of flakes move at different speeds */
+body:is([data-weather="snow"], [data-weather="snow-showers"]) {
+  --page-glow: #335573;
+  --page-horizon: #1e3759;
+  --flakes:
+    radial-gradient(circle 2px at 17px 23px, #eff9ff, transparent),
+    radial-gradient(circle 1.4px at 86px 38px, #f8fcff, transparent),
+    radial-gradient(circle 2.4px at 33px 85px, #eff9ffd1, transparent),
+    radial-gradient(circle 1.9px at 108px 106px, #e5f5ff, transparent),
+    radial-gradient(circle 1.5px at 66px 135px, #f8fcff, transparent);
+}
+
+body[data-weather="snow-showers"] { --snow-time: 4.8s; }
+
+body:is([data-weather="snow"], [data-weather="snow-showers"]) .weather-effects::before,
+body:is([data-weather="snow"], [data-weather="snow-showers"]) .sky-effects::after {
+  background-image: var(--flakes);
+  background-size: 120px 148px;
+  opacity: .88;
+  animation: snow-drift var(--snow-time, 8s) linear infinite;
+}
+
+body:is([data-weather="snow"], [data-weather="snow-showers"]) .sky-effects::after {
+  opacity: .45;
+  transform: translateX(27px);
+  animation: snow-drift 12s linear -4s infinite;
+}
+
+@keyframes snow-drift {
+  from { background-position: 0 -148px; }
+  to { background-position: 120px 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .weather-effects::before, .weather-effects::after { animation: none !important; }
 }
