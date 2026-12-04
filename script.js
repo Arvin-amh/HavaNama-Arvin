@@ -7,6 +7,7 @@ const dailyFields = "weather_code,temperature_2m_max,temperature_2m_min,precipit
 const minute = 60 * 1000;
 const cacheLifetime = 30 * minute;
 const storagePrefix = "my-city-weather:";
+const recentKey = storagePrefix + "recent";
 const unitKey = storagePrefix + "unit";
 
 const weatherGroups = [
@@ -30,6 +31,8 @@ const searchButton = document.getElementById("search-button");
 const message = document.getElementById("search-message");
 const matches = document.getElementById("matches");
 const matchesList = document.getElementById("matches-list");
+const recent = document.getElementById("recent");
+const recentList = document.getElementById("recent-list");
 const unitButton = document.getElementById("unit-toggle");
 const panel = document.getElementById("weather-panel");
 const emptyView = document.getElementById("empty-view");
@@ -41,6 +44,8 @@ const dayTemplate = document.getElementById("day-template");
 let busy = false;
 let displayed = null;
 let fahrenheit = readStorage(unitKey) === "F";
+const savedCities = readStorage(recentKey);
+let recentCities = Array.isArray(savedCities) ? savedCities.filter(isCity).slice(0, 5) : [];
 
 // Read the saved JSON, or return null if it can't be read.
 function readStorage(key) {
@@ -106,7 +111,7 @@ function setMessage(text, tone = "info") {
 function setBusy(value) {
   busy = value;
   searchButton.disabled = value;
-  for (const button of document.querySelectorAll("#matches button")) {
+  for (const button of document.querySelectorAll("#matches button, #recent button")) {
     button.disabled = value;
   }
 }
@@ -153,6 +158,35 @@ function showMatches(cities) {
     row.append(button);
     matchesList.append(row);
   }
+}
+
+// Show the last five cities, most recent first.
+function showRecent() {
+  recent.hidden = recentCities.length === 0;
+  recentList.replaceChildren();
+  for (const city of recentCities) {
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = city.name;
+    button.title = placeDetails(city);
+    button.disabled = busy;
+    // Use the saved coordinates to skip another city search.
+    button.addEventListener("click", () => openCity(city));
+    row.append(button);
+    recentList.append(row);
+  }
+}
+
+// Put this city first and remove older entries with the same coordinates.
+function rememberCity(city) {
+  const next = [city];
+  for (const previous of recentCities) {
+    if (coordinates(previous) !== coordinates(city) && next.length < 5) next.push(previous);
+  }
+  recentCities = next;
+  writeStorage(recentKey, recentCities);
+  showRecent();
 }
 
 // The service sends Celsius. Convert it here if Fahrenheit is selected.
@@ -268,6 +302,7 @@ async function loadWeather(city) {
   displayed = { city, entry, source };
   if (source !== "stale") setMessage("");
   showReport();
+  rememberCity(city);
   document.getElementById("weather-heading").focus({ preventScroll: true });
 }
 
@@ -308,7 +343,7 @@ async function searchCity(event) {
   }
 }
 
-// Open a search result directly using its coordinates.
+// Open a result or recent city without another city search.
 async function openCity(city) {
   if (busy) return;
   showMatches([]);
@@ -338,4 +373,5 @@ function changeUnit() {
 
 searchForm.addEventListener("submit", searchCity);
 unitButton.addEventListener("click", changeUnit);
+showRecent();
 showUnit();

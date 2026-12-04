@@ -233,6 +233,30 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   background: currentColor;
 }
 
+.recent {
+  margin-block-start: .8rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .38rem .8rem;
+}
+
+.recent h2 { font-size: .87rem; font-weight: 500; color: var(--muted); }
+.recent ul { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+.recent button {
+  padding: .15rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--accent);
+  background: var(--surface);
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+
+.recent button:hover:enabled { background: var(--surface-hover); }
+.recent button:disabled { opacity: .65; }
+
 .notice:not(:empty) {
   margin-block-start: .75rem;
   padding: .55rem .75rem;
