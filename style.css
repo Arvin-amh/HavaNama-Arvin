@@ -352,6 +352,8 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 .measurements div + div { border-inline-start: 1px solid var(--card-line); }
 .measurements dt { color: var(--card-muted); font-size: .88rem; }
 .measurements dd { font-weight: 700; overflow-wrap: anywhere; }
+.source-note { margin-block-start: .65rem; color: var(--card-muted); font-size: .88rem; }
+.source-note:empty { display: none; }
 
 /* Orbit lines, stars, and hills in the weather card */
 .sky-scene {
