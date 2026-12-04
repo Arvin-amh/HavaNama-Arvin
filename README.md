@@ -1,10 +1,18 @@
 # HavaNama-Arvin
 
-A small weather site for my Internet Engineering course. Search for a city in Persian or English to see its current weather and seven-day forecast.
+A Persian weather site for my Internet Engineering course. Search for a city in Persian or English to see the current conditions and a seven-day forecast, starting with today.
 
 [Open HavaNama-Arvin](https://arvin-amh.github.io/HavaNama-Arvin/)
 
+## What the site shows
+
+- **Current weather** with temperature, feels-like temperature, humidity, wind speed, and a weather icon. The card switches between day and night based on the selected city's local conditions.
+- **Seven-day forecast** with the daily high, low, and chance of precipitation. The cards sit in a row on larger screens and stack below 600 px.
+- **Temperature units and recent cities** in the browser. The Celsius/Fahrenheit switch updates the temperatures on screen. Up to five recent cities appear below the search form and can be reopened directly.
+
 ## Run locally
+
+Use Python 3 to serve the files.
 
 ```sh
 git clone https://github.com/Arvin-amh/HavaNama-Arvin.git
@@ -12,15 +20,45 @@ cd HavaNama-Arvin
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000) and try `Tabriz` or `تبریز`. The browser needs an internet connection to fetch weather data.
+Open `http://localhost:8000` and try `Tabriz` or `تبریز`. The browser needs an internet connection to reach Open-Meteo. The project is served as static files on GitHub Pages.
 
-## How it works
+## From search to forecast
 
-- Search uses the Open-Meteo geocoding API. When several places match, the results include the province and country.
-- After you pick a city, the app uses its coordinates to get the current conditions and forecast.
-- Forecasts are cached for 30 minutes. If a new request fails, an older forecast can still be shown with a label.
-- The temperature unit and up to five recent cities are saved in the browser.
+```mermaid
+flowchart TD
+    Search["City name"] --> Geocode["Open-Meteo geocoding"]
+    Geocode --> City["Selected city coordinates"]
+    Recent["Recent city"] --> City
+    City --> Cache{"Forecast under 30 minutes old?"}
+    Cache -->|Yes| Weather["Current weather and seven-day forecast"]
+    Cache -->|No| Forecast["Open-Meteo forecast"]
+    Forecast -->|Success| Weather
+    Forecast -->|Error| Saved{"Older forecast available?"}
+    Saved -->|Yes, labeled as old| Weather
+    Saved -->|No| ErrorMessage["Error shown on the page"]
+```
 
-The app runs in the browser with HTML, CSS, and JavaScript. The page structure is in `index.html`, the layout and icons are in `style.css`, and the API requests and cache are in `script.js`.
+| Request | What it does |
+| --- | --- |
+| `GET /v1/search` | Sends the city name with `count=5` and `language=fa`. A single match opens automatically. When there are several matches, the list includes each city's province and country. |
+| `GET /v1/forecast` | Sends the selected coordinates with `timezone=auto` and `forecast_days=7`. One response supplies both the current weather and daily forecast. |
 
-Weather data comes from [Open-Meteo](https://open-meteo.com/).
+Both requests use `fetch` with `async/await`. The page shows messages for blank searches, missing results, and request errors. The search button is disabled while a request is in progress.
+
+See the Open-Meteo docs for the request parameters and response fields. [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) · [Forecast API](https://open-meteo.com/en/docs)
+
+## Browser storage
+
+The app stores weather responses and the time they were fetched in `localStorage`. The cache key uses latitude and longitude, so searching for `Tabriz` and `تبریز` shares a cached forecast when both searches resolve to the same place. A fresh cache hit shows how many minutes ago the data was fetched. Once the entry is 30 minutes old, the next lookup tries to refresh it. If that request fails, an older response for the same city is labeled as old data.
+
+The preferred temperature unit and the recent-city list survive a reload. Switching units converts the temperatures already on screen.
+
+## Project files
+
+| File | What's in it |
+| --- | --- |
+| [index.html](index.html) | The right-to-left page, search form, current weather card, and template for the daily cards. |
+| [style.css](style.css) | The page layout, CSS weather icons, responsive forecast grid, and day/night card colors. |
+| [script.js](script.js) | API requests, weather-code labels, temperature conversion, and browser storage. |
+
+Weather data is provided by [Open-Meteo](https://open-meteo.com/).
