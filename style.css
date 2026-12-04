@@ -9,6 +9,8 @@
   --action: #285aa8;
   --surface: #122541;
   --surface-hover: #1c3659;
+  --high: #eef6ff;
+  --low: #9dc7f8;
 }
 
 * { box-sizing: border-box; }
@@ -548,6 +550,90 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   text-align: center;
 }
 
+/* Seven-day grid and colors for highs and lows */
+.forecast { margin-block-start: 1.65rem; }
+
+.forecast-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem 1rem;
+  margin-block-end: .7rem;
+}
+
+.forecast-header h2 { font-size: 1.3rem; font-weight: 800; }
+
+.forecast-key {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.high-key, .low-key { width: .46rem; height: .46rem; border-radius: 50%; }
+.high-key { background: var(--high); }
+.low-key { background: var(--low); margin-inline-start: .7rem; }
+
+.forecast-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.day {
+  min-width: 0;
+  background: linear-gradient(155deg, #172f51, var(--surface) 82%);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: .65rem .38rem .5rem;
+  text-align: center;
+}
+
+.day:first-child {
+  background: linear-gradient(150deg, #214163, #162e4e);
+  border-block-start: 3px solid var(--accent);
+  padding-block-start: calc(.65rem - 2px);
+}
+
+.day-name { font-size: .92rem; font-weight: 800; }
+.day:first-child .day-name { color: var(--accent); }
+.day-icon { margin-block: .15rem; vertical-align: middle; }
+.day-icon.is-unknown {
+  display: inline-grid;
+  place-items: center;
+  width: auto;
+  height: 2.65rem;
+  color: var(--muted);
+  font-size: .72rem;
+}
+.day-icon.is-unknown::before { content: none; }
+
+.daily-temps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 .45rem;
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+.daily-high { color: var(--high); }
+.daily-low { color: var(--low); }
+
+.rain-chance {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 .32rem;
+  margin-block-start: .38rem;
+  padding-block-start: .34rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .85rem;
+}
+
 .footer {
   display: flex;
   justify-content: space-between;
@@ -564,7 +650,12 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 .footer strong { color: var(--ink); }
 .footer a:hover { color: var(--accent); }
 
-/* Weather card on small screens */
+/* Stack temperatures to line up the rain labels on narrow screens */
+@media (600px <= width < 820px) {
+  .daily-temps { display: grid; }
+}
+
+/* One forecast card per row below 600px */
 @media (width < 600px) {
   .page { width: min(100% - 1.5rem, 69rem); }
   .masthead-inner { min-height: 4.2rem; }
@@ -583,4 +674,24 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 
   .is-empty .weather-copy { padding-block: 1.8rem; }
   .weather-copy { padding-block: 1rem; }
+  .forecast-list { grid-template-columns: minmax(0, 1fr); }
+
+  .day, .day:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.4rem minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: .25rem;
+    align-items: center;
+    padding: .4rem .55rem;
+    text-align: start;
+  }
+
+  .day:first-child {
+    border-block-start-width: 1px;
+    border-inline-start: 3px solid var(--accent);
+    padding-inline-start: calc(.55rem - 2px);
+  }
+
+  .day-icon { font-size: 2rem; }
+  .daily-temps { font-size: .85rem; gap: 0 .28rem; }
+  .rain-chance { justify-content: flex-end; border: 0; padding: 0; margin: 0; }
 }

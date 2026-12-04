@@ -77,6 +77,13 @@
       </div>
     </section>
 
+    <section id="forecast" class="forecast" aria-labelledby="forecast-heading" hidden>
+      <div class="forecast-header">
+        <h2 id="forecast-heading">پیش‌بینی هفت‌روزه</h2>
+        <span class="forecast-key"><span class="high-key"></span> بیشینه <span class="low-key"></span> کمینه</span>
+      </div>
+      <ol id="forecast-list" class="forecast-list"></ol>
+    </section>
   </main>
 
   <footer class="page footer">
@@ -84,5 +91,16 @@
     <span>داده‌های هواشناسی از <a href="https://open-meteo.com/">اوپن‌متیو</a></span>
   </footer>
 
+  <template id="day-template">
+    <li class="day">
+      <h3 class="day-name"></h3>
+      <span class="weather-icon day-icon" role="img"><i></i></span>
+      <dl class="daily-temps">
+        <div class="daily-high"><dt class="visually-hidden">بیشینه</dt><dd><bdi dir="ltr"></bdi></dd></div>
+        <div class="daily-low"><dt class="visually-hidden">کمینه</dt><dd><bdi dir="ltr"></bdi></dd></div>
+      </dl>
+      <p class="rain-chance"><span>بارش</span><bdi></bdi></p>
+    </li>
+  </template>
 </body>
 </html>

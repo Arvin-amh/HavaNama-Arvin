@@ -3,6 +3,7 @@
 const searchEndpoint = "https://geocoding-api.open-meteo.com/v1/search";
 const forecastEndpoint = "https://api.open-meteo.com/v1/forecast";
 const currentFields = "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day";
+const dailyFields = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max";
 
 const weatherGroups = [
   [[0], "صاف", "clear"],
@@ -28,6 +29,9 @@ const matchesList = document.getElementById("matches-list");
 const panel = document.getElementById("weather-panel");
 const emptyView = document.getElementById("empty-view");
 const currentView = document.getElementById("current-view");
+const forecastView = document.getElementById("forecast");
+const forecastList = document.getElementById("forecast-list");
+const dayTemplate = document.getElementById("day-template");
 
 let busy = false;
 let displayed = null;
@@ -52,6 +56,15 @@ async function getJSON(endpoint, params) {
   const response = await fetch(url);
   if (!response.ok) throw new Error("HTTP " + response.status);
   return await response.json();
+}
+
+// Check for current weather and seven days of forecast data.
+function hasForecast(data) {
+  if (!data || !data.current || !data.daily) return false;
+  for (const field of ["time", ...dailyFields.split(",")]) {
+    if (!Array.isArray(data.daily[field]) || data.daily[field].length < 7) return false;
+  }
+  return true;
 }
 
 // Show a message on the page.
@@ -79,6 +92,7 @@ function clearReport() {
   document.getElementById("current-icon").className = "weather-icon scene-icon is-clear";
   emptyView.hidden = false;
   currentView.hidden = true;
+  forecastView.hidden = true;
 }
 
 // Show the province and country to tell cities with the same name apart.
@@ -128,10 +142,38 @@ function showPercent(value) {
   return Number.isFinite(value) ? percent.format(value / 100) : "—";
 }
 
-// Fill the current weather card and switch between day and night.
+// Read the weekday from the forecast date without shifting time zones.
+function weekday(date) {
+  return new Date(date + "T00:00:00Z").toLocaleDateString("fa-IR", {
+    weekday: "long",
+    timeZone: "UTC",
+  });
+}
+
+// Use the same index in each daily array to fill a card.
+function showForecast(daily) {
+  forecastList.replaceChildren();
+
+  for (let i = 0; i < 7; i += 1) {
+    const card = dayTemplate.content.cloneNode(true);
+    const condition = weatherCondition(daily.weather_code[i]);
+    const icon = card.querySelector(".day-icon");
+    card.querySelector(".day-name").textContent = i === 0 ? "امروز" : weekday(daily.time[i]);
+    icon.classList.add("is-" + condition.icon);
+    icon.setAttribute("aria-label", condition.label);
+    icon.title = condition.label;
+    if (condition.icon === "unknown") icon.textContent = condition.label;
+    showTemperature(card.querySelector(".daily-high bdi"), daily.temperature_2m_max[i]);
+    showTemperature(card.querySelector(".daily-low bdi"), daily.temperature_2m_min[i]);
+    card.querySelector(".rain-chance bdi").textContent = showPercent(daily.precipitation_probability_max[i]);
+    forecastList.append(card);
+  }
+}
+
+// Fill the current weather card and forecast from one response.
 function showReport() {
   const { city, data } = displayed;
-  const { current } = data;
+  const { current, daily } = data;
   const condition = weatherCondition(current.weather_code);
 
   document.getElementById("city-name").textContent = city.name;
@@ -150,6 +192,8 @@ function showReport() {
   panel.setAttribute("aria-labelledby", "weather-heading");
   emptyView.hidden = true;
   currentView.hidden = false;
+  forecastView.hidden = false;
+  showForecast(daily);
 }
 
 // Fetch weather for the city's coordinates.
@@ -159,9 +203,11 @@ async function loadWeather(city) {
       latitude: city.latitude,
       longitude: city.longitude,
       current: currentFields,
+      daily: dailyFields,
       timezone: "auto",
+      forecast_days: "7",
     });
-    if (!data || !data.current) throw new Error("Incomplete current weather");
+    if (!hasForecast(data)) throw new Error("Incomplete forecast");
     displayed = { city, data };
     setMessage("");
     showReport();
