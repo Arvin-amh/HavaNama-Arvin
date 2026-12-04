@@ -592,6 +592,54 @@ body[data-weather="fog"] .weather-effects::after {
   to { transform: translateX(8%); }
 }
 
+/* Rain streaks get quicker and brighter as the weather gets heavier */
+body:is([data-weather="drizzle"], [data-weather="rain"], [data-weather="showers"], [data-weather="thunder"]) {
+  --page-glow: #1d4167;
+  --page-horizon: #133053;
+  --rain-drops:
+    radial-gradient(ellipse 1px 12px at 13px 18px, #bce7ffbc, transparent 96%),
+    radial-gradient(ellipse .9px 16px at 64px 32px, #9dcef8b8, transparent 96%),
+    radial-gradient(ellipse 1px 10px at 42px 86px, #c5edffbb, transparent 96%),
+    radial-gradient(ellipse .8px 14px at 102px 79px, #c5edff99, transparent 96%),
+    radial-gradient(ellipse 1px 13px at 21px 135px, #a5dbffc0, transparent 96%),
+    radial-gradient(ellipse .8px 9px at 79px 121px, #e1f4ffb2, transparent 96%);
+}
+
+body[data-weather="drizzle"] { --rain-time: 1.5s; --rain-opacity: .46; }
+body[data-weather="showers"] { --rain-time: .65s; --rain-opacity: 1; }
+body[data-weather="thunder"] { --rain-time: .57s; --rain-opacity: .95; --page-glow: #29385e; }
+
+body:is([data-weather="drizzle"], [data-weather="rain"], [data-weather="showers"], [data-weather="thunder"]) .weather-effects::before,
+body:is([data-weather="rain"], [data-weather="showers"]) .sky-effects::after {
+  inset: 0 -12rem;
+  background-image: var(--rain-drops);
+  background-size: 116px 152px;
+  opacity: var(--rain-opacity, .76);
+  transform: skewX(-17deg);
+  animation: rain-fall var(--rain-time, .95s) linear infinite;
+}
+
+body:is([data-weather="rain"], [data-weather="showers"]) .sky-effects::after {
+  opacity: .44;
+  transform: translateX(37px) skewX(-17deg);
+  animation: rain-fall .74s linear -.32s infinite;
+}
+
+@keyframes rain-fall {
+  to { background-position: 0 152px; }
+}
+
+body[data-weather="thunder"] .sky-effects::after {
+  background: radial-gradient(ellipse at 68% 7%, #d7eaff70, #9bc0ff2e 34%, transparent 70%);
+  opacity: .14;
+  animation: storm-glow 10s ease-in-out infinite;
+}
+
+@keyframes storm-glow {
+  0%, 74%, 89%, 100% { opacity: .14; }
+  81% { opacity: .69; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .weather-effects::before, .weather-effects::after { animation: none !important; }
 }
