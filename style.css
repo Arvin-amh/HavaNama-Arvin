@@ -72,7 +72,7 @@ a { color: inherit; text-underline-offset: .2em; }
   white-space: nowrap;
 }
 
-/* Header and orbit logo */
+/* Header, orbit logo, and temperature switch */
 .masthead {
   border-block-end: 1px solid var(--line);
   background: #0c1931b8;
@@ -86,7 +86,7 @@ a { color: inherit; text-underline-offset: .2em; }
   gap: .75rem;
 }
 
-.brand {
+.brand, .units {
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -138,6 +138,35 @@ a { color: inherit; text-underline-offset: .2em; }
   border-radius: 50%;
   background: #d7efff;
   box-shadow: 0 0 .35rem #91ceff;
+}
+
+.units-label { color: var(--muted); font-size: .88rem; }
+
+.unit-toggle {
+  display: flex;
+  gap: .15rem;
+  padding: .2rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+}
+
+.unit-toggle span {
+  min-width: 2.15rem;
+  padding: .12rem .25rem;
+  border-radius: .3rem;
+  font: 600 .89rem/1.65 system-ui, sans-serif;
+}
+
+.unit-toggle .unit-c, .unit-toggle.is-fahrenheit .unit-f {
+  color: var(--ink);
+  background: var(--action);
+}
+
+.unit-toggle.is-fahrenheit .unit-c {
+  color: var(--muted);
+  background: transparent;
 }
 
 /* Search form and city results */
@@ -661,6 +690,7 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 @media (width < 600px) {
   .page { width: min(100% - 1.5rem, 69rem); }
   .masthead-inner { min-height: 4.2rem; }
+  .units-label { display: none; }
   .brand { gap: .5rem; }
   .brand-mark { width: 2.35rem; border-radius: .68rem; }
   main { padding-block-start: 1.15rem; }

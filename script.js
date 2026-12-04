@@ -7,6 +7,7 @@ const dailyFields = "weather_code,temperature_2m_max,temperature_2m_min,precipit
 const minute = 60 * 1000;
 const cacheLifetime = 30 * minute;
 const storagePrefix = "my-city-weather:";
+const unitKey = storagePrefix + "unit";
 
 const weatherGroups = [
   [[0], "صاف", "clear"],
@@ -29,6 +30,7 @@ const searchButton = document.getElementById("search-button");
 const message = document.getElementById("search-message");
 const matches = document.getElementById("matches");
 const matchesList = document.getElementById("matches-list");
+const unitButton = document.getElementById("unit-toggle");
 const panel = document.getElementById("weather-panel");
 const emptyView = document.getElementById("empty-view");
 const currentView = document.getElementById("current-view");
@@ -38,6 +40,7 @@ const dayTemplate = document.getElementById("day-template");
 
 let busy = false;
 let displayed = null;
+let fahrenheit = readStorage(unitKey) === "F";
 
 // Read the saved JSON, or return null if it can't be read.
 function readStorage(key) {
@@ -152,14 +155,15 @@ function showMatches(cities) {
   }
 }
 
-// Show Celsius with Persian digits.
+// The service sends Celsius. Convert it here if Fahrenheit is selected.
 function showTemperature(element, celsius) {
   element.textContent = "—";
   if (!Number.isFinite(celsius)) return;
+  const value = fahrenheit ? celsius * 9 / 5 + 32 : celsius;
   const degree = document.createElement("span");
   degree.className = "degree";
-  degree.textContent = "°C";
-  element.textContent = number.format(celsius);
+  degree.textContent = fahrenheit ? "°F" : "°C";
+  element.textContent = number.format(value);
   element.append(" ", degree);
 }
 
@@ -318,4 +322,20 @@ async function openCity(city) {
   }
 }
 
+// Update the unit button to match the current setting.
+function showUnit() {
+  unitButton.classList.toggle("is-fahrenheit", fahrenheit);
+  unitButton.setAttribute("aria-pressed", String(fahrenheit));
+}
+
+// Reuse the data on screen when the unit changes.
+function changeUnit() {
+  fahrenheit = !fahrenheit;
+  writeStorage(unitKey, fahrenheit ? "F" : "C");
+  showUnit();
+  if (displayed) showReport();
+}
+
 searchForm.addEventListener("submit", searchCity);
+unitButton.addEventListener("click", changeUnit);
+showUnit();
