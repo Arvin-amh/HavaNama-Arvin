@@ -549,6 +549,49 @@ body.weather-night[data-weather="clear"] .weather-effects::after {
   to { opacity: .86; }
 }
 
+/* Soft cloud banks and lower bands of fog drift across the scene */
+body[data-weather="cloudy"], body[data-weather="fog"] {
+  --page-glow: #2b3f58;
+  --page-horizon: #26364d;
+}
+
+body[data-weather="partly"] .weather-effects::after,
+body[data-weather="cloudy"] .weather-effects::before,
+body[data-weather="cloudy"] .weather-effects::after {
+  inset: -10% -24% 0;
+  background:
+    radial-gradient(ellipse 29% 15% at 20% 27%, #d7edff5a, transparent 91%),
+    radial-gradient(ellipse 34% 15% at 80% 47%, #c0d5ed69, transparent 93%),
+    radial-gradient(ellipse 24% 9% at 36% 61%, #e1f1ff3a, transparent 95%);
+  animation: cloud-drift 14s ease-in-out infinite alternate;
+}
+
+body[data-weather="cloudy"] .weather-effects::after {
+  opacity: .62;
+  rotate: -9deg;
+  animation-direction: alternate-reverse;
+}
+
+body[data-weather="fog"] .weather-effects::before,
+body[data-weather="fog"] .weather-effects::after {
+  inset: 18% -28% -8%;
+  background:
+    radial-gradient(ellipse 36% 13% at 30% 54%, #e1efff81, transparent 94%),
+    radial-gradient(ellipse 40% 15% at 76% 74%, #c3d9ef99, transparent 98%),
+    radial-gradient(ellipse 59% 21% at 50% 93%, #c3d9ef6a, transparent 98%);
+  animation: cloud-drift 10s ease-in-out infinite alternate;
+}
+
+body[data-weather="fog"] .weather-effects::after {
+  opacity: .58;
+  animation: cloud-drift 15s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .weather-effects::before, .weather-effects::after { animation: none !important; }
 }
