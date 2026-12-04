@@ -303,7 +303,7 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
 .match-button strong { font-weight: 800; }
 .match-detail { color: var(--muted); font-size: .875rem; }
 
-/* Day and night colors for the weather card */
+/* Weather card layout and default colors */
 .weather-panel {
   --card: #23446a;
   --card-bottom: #162e4f;
@@ -332,14 +332,29 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   box-shadow: 0 16px 35px #06112455;
 }
 
+/* Daytime reports use a pale blue card and a brighter sky */
+.weather-panel:not(.is-empty, .is-night) {
+  --card: #e1f1ff;
+  --card-bottom: #aacff1;
+  --card-ink: #102942;
+  --card-muted: #2d4d69;
+  --card-line: #88b5d8;
+  --sky: #316a9e;
+  --sky-light: #76bce7;
+  --sky-line: #eef9ff;
+  --far-ridge: #3a73a6;
+  --near-ridge: #25557e;
+}
+
+/* Keep the night card dark, with cool highlights in the sky */
 .weather-panel.is-night {
-  --card: #182b48;
-  --card-bottom: #101f38;
+  --card: #17243f;
+  --card-bottom: #09162b;
   --card-ink: #f0f6ff;
   --card-muted: #b9cde8;
   --card-line: #3a557c;
-  --sky: #101f3e;
-  --sky-light: #3a628e;
+  --sky: #0c1935;
+  --sky-light: #334475;
   --sky-line: #a9c7ff;
   --far-ridge: #243f63;
   --near-ridge: #142a47;
