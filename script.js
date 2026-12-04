@@ -119,6 +119,8 @@ function setBusy(value) {
 // Reset the weather card when starting a new search.
 function clearReport() {
   displayed = null;
+  delete document.body.dataset.weather;
+  document.body.classList.remove("weather-night");
   panel.hidden = false;
   panel.classList.remove("is-night");
   panel.classList.add("is-empty");
@@ -239,7 +241,10 @@ function showReport() {
   const { city, entry, source } = displayed;
   const { current, daily } = entry.data;
   const condition = weatherCondition(current.weather_code);
+  const isNight = current.is_day === 0;
 
+  document.body.dataset.weather = condition.icon;
+  document.body.classList.toggle("weather-night", isNight);
   document.getElementById("city-name").textContent = city.name;
   document.getElementById("country-name").textContent = city.country || "کشور نامشخص";
   document.getElementById("current-icon").className = "weather-icon scene-icon is-" + condition.icon;
@@ -261,7 +266,7 @@ function showReport() {
   }
 
   panel.classList.remove("is-empty");
-  panel.classList.toggle("is-night", current.is_day === 0);
+  panel.classList.toggle("is-night", isNight);
   panel.setAttribute("aria-labelledby", "weather-heading");
   emptyView.hidden = true;
   currentView.hidden = false;

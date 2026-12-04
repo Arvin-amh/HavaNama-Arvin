@@ -24,8 +24,8 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 10% -12%, #214774 0%, transparent 56%),
-    radial-gradient(ellipse at 100% 55%, #132b51 0%, transparent 56%),
+    radial-gradient(ellipse at 10% -12%, var(--page-glow, #214774), transparent 56%),
+    radial-gradient(ellipse at 100% 55%, var(--page-horizon, #132b51), transparent 56%),
     var(--paper);
   color: var(--ink);
   font: 1rem/1.65 Vazirmatn, Tahoma, sans-serif;
@@ -471,6 +471,86 @@ form label { display: block; margin-block-end: .36rem; font-weight: 700; }
   height: 23%;
   background: var(--near-ridge);
   clip-path: polygon(0 55%, 16% 72%, 38% 36%, 51% 28%, 72% 71%, 84% 47%, 100% 3%, 100% 100%, 0 100%);
+}
+
+/* A faint effect on the page and a stronger one behind the weather icon */
+.weather-effects {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.page-effects {
+  --light-x: 79%;
+  --light-y: 13%;
+  z-index: -1;
+  max-height: 56rem;
+  opacity: .44;
+  mask-image: radial-gradient(ellipse at 60% 10%, #000 29%, transparent 82%);
+}
+
+.sky-effects {
+  --light-x: 50%;
+  --light-y: 44%;
+}
+
+.weather-effects::before, .weather-effects::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Clear skies get warm light in daytime and a cooler glow at night */
+body:is([data-weather="clear"], [data-weather="partly"]):not(.weather-night) {
+  --page-glow: #354e70;
+  --page-horizon: #403a44;
+}
+
+body:is([data-weather="clear"], [data-weather="partly"]):not(.weather-night) .weather-effects::before {
+  background: radial-gradient(ellipse at var(--light-x) var(--light-y), #ffe5a961, #ffd48022 29%, transparent 66%);
+  animation: sky-glow 7s ease-in-out infinite alternate;
+}
+
+body[data-weather="clear"]:not(.weather-night) .weather-effects::after {
+  background: repeating-conic-gradient(
+    from 8deg at var(--light-x) var(--light-y),
+    transparent 0deg 21deg,
+    #ffeab239 27deg 32deg,
+    transparent 40deg 60deg
+  );
+  mask-image: radial-gradient(ellipse at var(--light-x) var(--light-y), #000 16%, transparent 64%);
+  animation: sky-glow 9s ease-in-out infinite alternate;
+}
+
+body.weather-night:is([data-weather="clear"], [data-weather="partly"]) {
+  --page-glow: #172f55;
+  --page-horizon: #151f43;
+}
+
+body.weather-night:is([data-weather="clear"], [data-weather="partly"]) .weather-effects::before {
+  background: radial-gradient(ellipse at var(--light-x) var(--light-y), #cee4ff61, #83aaff1e 36%, transparent 68%);
+  animation: sky-glow 8s ease-in-out infinite alternate;
+}
+
+body.weather-night[data-weather="clear"] .weather-effects::after {
+  background:
+    radial-gradient(circle 1px at 17px 19px, #d6e8ff, transparent),
+    radial-gradient(circle 1.6px at 87px 26px, #ebf4ff, transparent),
+    radial-gradient(circle 1px at 57px 64px, #c2d7ff, transparent),
+    radial-gradient(circle 1.3px at 117px 82px, #e0eaff, transparent),
+    radial-gradient(circle 1px at 30px 102px, #fff, transparent);
+  background-size: 137px 114px;
+  animation: sky-glow 5s ease-in-out infinite alternate;
+}
+
+@keyframes sky-glow {
+  from { opacity: .37; }
+  to { opacity: .86; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-effects::before, .weather-effects::after { animation: none !important; }
 }
 
 /* Shared weather icons at two sizes */
