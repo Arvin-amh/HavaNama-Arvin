@@ -6,6 +6,7 @@ const currentFields = "temperature_2m,apparent_temperature,relative_humidity_2m,
 const dailyFields = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max";
 const minute = 60 * 1000;
 const cacheLifetime = 30 * minute;
+const requestTimeout = 10_000;
 const storagePrefix = "my-city-weather:";
 const recentKey = storagePrefix + "recent";
 const unitKey = storagePrefix + "unit";
@@ -87,9 +88,15 @@ function weatherCondition(code) {
 // Encode the query parameters and check the HTTP status.
 async function getJSON(endpoint, params) {
   const url = endpoint + "?" + new URLSearchParams(params);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("HTTP " + response.status);
-  return await response.json();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), requestTimeout);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Check the current weather and all seven days before saving or displaying them.
