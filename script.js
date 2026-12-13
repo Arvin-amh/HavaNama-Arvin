@@ -101,11 +101,28 @@ async function getJSON(endpoint, params) {
 
 // Check the current weather and all seven days before saving or displaying them.
 function hasForecast(data) {
-  if (!data || !data.current || !data.daily) return false;
-  for (const field of ["time", ...dailyFields.split(",")]) {
-    if (!Array.isArray(data.daily[field]) || data.daily[field].length < 7) return false;
+  const current = data?.current;
+  const daily = data?.daily;
+  if (!current || !daily || !Array.isArray(daily.time) || daily.time.length < 7) return false;
+
+  // The API can return null for an unavailable measurement.
+  const isMeasurement = (value) => value === null || Number.isFinite(value);
+  if (!currentFields.split(",").every((field) => isMeasurement(current[field]))) return false;
+
+  let previousDay = null;
+  for (const date of daily.time.slice(0, 7)) {
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const timestamp = Date.parse(date + "T00:00:00Z");
+    if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== date) return false;
+    if (previousDay !== null && timestamp - previousDay !== 24 * 60 * minute) return false;
+    previousDay = timestamp;
   }
-  return true;
+
+  return dailyFields.split(",").every((field) => {
+    const values = daily[field];
+    return Array.isArray(values) && values.length >= 7 &&
+      Array.from(values.slice(0, 7)).every(isMeasurement);
+  });
 }
 
 // Show a message on the page.
