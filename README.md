@@ -1,13 +1,14 @@
 # HavaNama-Arvin
 
-A Persian weather site for my Internet Engineering course. Search for a city in Persian or English to see the current conditions and a seven-day forecast, starting with today.
+A Persian weather dashboard built with HTML, CSS, and vanilla JavaScript. Search for a city in Persian or English to see its current weather and a seven-day forecast, with local weather times and no account or API key.
 
 [Open HavaNama-Arvin](https://arvin-amh.github.io/HavaNama-Arvin/)
 
-## What the site shows
+## What it does
 
 - **Current weather** with temperature, feels-like temperature, humidity, wind speed, and a weather icon. The card switches between day and night based on the selected city's local conditions.
 - **Seven-day forecast** with the daily high, low, and chance of precipitation. The cards sit in a row on larger screens and stack below 600 px.
+- **Weather visuals** adapt to day or night and animate conditions such as cloud cover, rain, snow, and thunderstorms.
 - **Temperature units and recent cities** in the browser. The Celsius/Fahrenheit switch updates the temperatures on screen. Up to five recent cities appear below the search form and can be reopened directly.
 
 ## Run locally
